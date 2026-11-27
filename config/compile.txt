@@ -1,6 +1,8 @@
 # 事前コンパイルして起動を速くする「残すアプリ」
-# inventory の結果で実際のパッケージ名が分かったら書き換えます。
-com.android.browser
+com.hx.mboxlauncher
 com.android.chrome
-com.android.gallery3d
-com.android.documentsui
+com.rockchips.mediacenter
+com.android.gallery
+org.videolan.vlc
+com.android.rockchip
+com.android.tv.settings

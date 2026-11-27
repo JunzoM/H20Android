@@ -1,27 +1,26 @@
-# 絶対に無効化しないもの（部分一致）。disable.txt に書いても SKIP されます。
+# 絶対に無効化しないもの（パッケージ名の完全一致）
 # --- 起動・表示に必須 ---
-launcher
-settings
-systemui
-android.providers
-packageinstaller
-permissioncontroller
-inputmethod
-latin
-webview
-shell
-# --- 残す機能: ブラウザ ---
-browser
-chrome
-# --- 残す機能: 動画・写真再生 ---
-gallery
-video
-player
-music.player
-musicplayer
-media
-# --- 残す機能: ファイル管理 ---
-files
-filemanager
-fileexplorer
-documentsui
+android
+com.hx.mboxlauncher                 # ホーム画面
+com.android.systemui
+com.android.settings
+com.android.tv.settings             # 設定画面
+com.android.providers.settings
+com.android.providers.media
+com.android.providers.downloads
+com.android.externalstorage
+com.android.packageinstaller
+com.android.defcontainer
+com.android.inputmethod.latin       # キーボード
+com.android.inputdevices
+com.android.shell
+com.google.android.webview
+# --- 残す: ブラウザ ---
+com.android.chrome
+# --- 残す: 動画・写真再生 ---
+com.rockchips.mediacenter           # MediaCenter
+com.android.gallery
+org.videolan.vlc
+# --- 残す: ファイル管理 ---
+com.android.rockchip                # RkExplorer
+com.android.documentsui

@@ -1,0 +1,13 @@
+# Googleサービス一式（--google を付けた時だけ無効化）
+# 効果: 一番メモリを使っている gms（約115MB / RAM 1GB中）が止まる
+# 影響: Playストア不可、Chromeのログイン/同期不可（閲覧は可能）、Chromeの自動更新停止
+com.google.android.gms
+com.google.android.gsf
+com.google.android.gsf.login
+com.android.vending
+com.google.android.backuptransport
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+com.google.android.configupdater
+com.google.android.syncadapters.calendar
+com.google.android.syncadapters.contacts

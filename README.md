@@ -5,7 +5,7 @@
 
 ## 端末メモ
 - モデル H20 / 表示 Android 10 / カーネル 3.10.104 / `userdebug` + `test-keys`
-- ビルドID `NHG47K` は本来 Android 7.1 系のID。中身は 7.1 ベースの可能性大（コマンドは 7.1 でも動くものだけ使用）
+- 実体は Android 7.1.2（SDK 25）/ SoC rk322x / RAM 1GB（表示の「10」は偽装）
 
 ## 1. 準備（Mac・初回のみ）
 - `brew install android-platform-tools`
@@ -36,6 +36,10 @@
 | `config/disable.txt` | 無効化するアプリ |
 | `config/protect.txt` | 絶対に無効化しないもの（部分一致。ブラウザ・動画・Files・ランチャー等） |
 | `config/compile.txt` | 事前コンパイルして起動を速くするアプリ |
+
+## Googleサービスも止める（任意・効果大）
+- `./scripts/simplify.sh --google` → `--google --apply`
+- gms（約115MB）が止まる。Playストア・Chromeログイン不可、閲覧は可
 
 ## simplify.sh がやること
 - 不要アプリ無効化（電話/SIM・時計・電卓・カレンダー・メール・カメラ・スクリーンセーバー・ライブ壁紙・印刷 など）

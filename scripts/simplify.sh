@@ -2,18 +2,24 @@
 # 不要アプリの無効化＋高速化設定。
 #   ./scripts/simplify.sh           → 実行前に何をするか表示（ドライラン）
 #   ./scripts/simplify.sh --apply   → 実際に適用
+#   --google を追加するとGoogleサービス一式も無効化（config/disable_google.txt）
 # 無効化は pm disable-user（削除ではない）。restore.sh でいつでも戻せます。
 source "$(dirname "$0")/common.sh"
 require_device
 
-APPLY=0; [ "${1:-}" = "--apply" ] && APPLY=1
+APPLY=0; GOOGLE=0
+for a in "$@"; do
+  case "$a" in --apply) APPLY=1 ;; --google) GOOGLE=1 ;; esac
+done
+LISTS="$ROOT_DIR/config/disable.txt"
+[ $GOOGLE -eq 1 ] && LISTS="$LISTS $ROOT_DIR/config/disable_google.txt"
 run() { if [ $APPLY -eq 1 ]; then sh_ "$@"; else echo "  (dry) adb shell $*"; fi; }
 
 disabled_log="$LOG_DIR/disabled_${SERIAL}.txt"
 touch "$disabled_log"
 
 echo "== 1. 不要アプリの無効化 =="
-for pkg in $(read_list "$ROOT_DIR/config/disable.txt"); do
+for pkg in $(for f in $LISTS; do read_list "$f"; done); do
   if is_protected "$pkg"; then echo "  SKIP(保護) $pkg"; continue; fi
   if ! is_installed "$pkg"; then continue; fi
   echo "  無効化 $pkg"
@@ -51,5 +57,5 @@ if [ $APPLY -eq 1 ]; then
   echo; echo "完了。再起動して反映: adb reboot"
   echo "無効化した一覧: $disabled_log （restore.sh で元に戻せます）"
 else
-  echo; echo "ドライランでした。問題なければ: ./scripts/simplify.sh --apply"
+  echo; echo "ドライランでした。問題なければ同じオプションに --apply を付けて実行"
 fi

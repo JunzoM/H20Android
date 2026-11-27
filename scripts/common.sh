@@ -36,11 +36,5 @@ read_list() { sed -e 's/#.*//' -e 's/[[:space:]]//g' "$1" | grep -v '^$' || true
 
 is_installed() { sh_ pm list packages "$1" | grep -qx "package:$1"; }
 
-# 保護リストの部分一致で守る（ランチャー・設定・ブラウザ等）
-is_protected() {
-  local pkg="$1" pat
-  for pat in $(read_list "$ROOT_DIR/config/protect.txt"); do
-    case "$pkg" in *"$pat"*) return 0 ;; esac
-  done
-  return 1
-}
+# 保護リスト（完全一致）に載っていれば守る
+is_protected() { read_list "$ROOT_DIR/config/protect.txt" | grep -qx "$1"; }
