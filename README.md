@@ -27,8 +27,13 @@
 3. `./scripts/simplify.sh --apply` — 適用
 4. `adb reboot`
 
+## 無効化しても勝手に起動するアプリを止める
+- 工場テスト系アプリは「常駐」設定のため、無効化しても起動時に立ち上がることがある
+- `./scripts/hide.sh` で確認 → `./scripts/hide.sh --apply` → `adb reboot`
+- root権限で `pm hide`（未インストール扱い）にする。削除ではない
+
 ## 元に戻す
-- `./scripts/restore.sh` → `adb reboot`
+- `./scripts/restore.sh` → `adb reboot`（無効化・非表示の両方を戻す）
 
 ## 設定ファイル
 | ファイル | 内容 |

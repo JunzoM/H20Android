@@ -28,7 +28,28 @@ require_device() {
     "${ADB[@]}" devices -l >&2
     exit 1
   fi
-  SERIAL="$("${ADB[@]}" get-serialno | tr -d '\r' | tr ':/' '__')"
+  # IPはDHCPで変わるので、ログの名前は有線/無線のMACアドレスで固定
+  local mac
+  mac="$(sh_ cat /sys/class/net/eth0/address 2>/dev/null)"
+  [ -n "$mac" ] || mac="$(sh_ cat /sys/class/net/wlan0/address 2>/dev/null)"
+  if [ -n "$mac" ]; then SERIAL="H20_$(echo "$mac" | tr -d ':')"
+  else SERIAL="$("${ADB[@]}" get-serialno | tr -d '\r' | tr ':/' '__')"; fi
+}
+
+# root権限でコマンド実行（SuperSU の su → だめなら adb root）
+root_sh() {
+  if [ -z "${ROOT_MODE:-}" ]; then
+    if sh_ su -c id 2>/dev/null | grep -q 'uid=0'; then ROOT_MODE=su
+    else
+      local target; target="$("${ADB[@]}" get-serialno | tr -d '\r')"
+      "${ADB[@]}" root >/dev/null 2>&1; sleep 3
+      case "$target" in *:*) adb connect "$target" >/dev/null; sleep 1 ;; esac
+      "${ADB[@]}" wait-for-device
+      if sh_ id | grep -q 'uid=0'; then ROOT_MODE=adbroot
+      else echo "root権限が取れませんでした" >&2; return 1; fi
+    fi
+  fi
+  if [ "$ROOT_MODE" = su ]; then sh_ "su -c '$*'"; else sh_ "$@"; fi
 }
 
 # コメント(#)と空行を除いてパッケージ名だけ返す
