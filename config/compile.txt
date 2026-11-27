@@ -1,0 +1,6 @@
+# 事前コンパイルして起動を速くする「残すアプリ」
+# inventory の結果で実際のパッケージ名が分かったら書き換えます。
+com.android.browser
+com.android.chrome
+com.android.gallery3d
+com.android.documentsui

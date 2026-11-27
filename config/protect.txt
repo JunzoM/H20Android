@@ -1,0 +1,27 @@
+# 絶対に無効化しないもの（部分一致）。disable.txt に書いても SKIP されます。
+# --- 起動・表示に必須 ---
+launcher
+settings
+systemui
+android.providers
+packageinstaller
+permissioncontroller
+inputmethod
+latin
+webview
+shell
+# --- 残す機能: ブラウザ ---
+browser
+chrome
+# --- 残す機能: 動画・写真再生 ---
+gallery
+video
+player
+music.player
+musicplayer
+media
+# --- 残す機能: ファイル管理 ---
+files
+filemanager
+fileexplorer
+documentsui
