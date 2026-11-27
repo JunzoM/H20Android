@@ -52,3 +52,13 @@
 - スクリーンセーバーOFF
 - キャッシュ整理
 - 残すアプリを `speed` で事前コンパイル
+
+## 自作ホーム「H20 ホーム」（launcher/）
+- **USBメモリを挿すと、中の動画をファイル名順に全画面でリピート再生**。抜くとホームに戻る
+- USBを挿したまま電源を入れた時も自動再生
+- 再生中のリモコン: ◀▶ 前/次の動画、決定 一時停止、戻る ホームへ（挿し直すまで自動再生しない）
+- ホーム: ブラウザ / 動画・写真 / ファイル / 設定。USBに動画があれば「USBの動画を再生」ボタンが出る
+- 対応形式: mp4 m4v mkv mov avi ts m2ts mpg wmv flv webm 3gp（USB直下〜3階層まで）
+- ビルド: `launcher/` を push すると GitHub Actions が APK を作り、Releases の `launcher-latest` に置く
+- 入れる: `./scripts/install_launcher.sh`
+- 元のホームに戻す: `adb shell cmd package set-home-activity com.hx.mboxlauncher/.Launcher`

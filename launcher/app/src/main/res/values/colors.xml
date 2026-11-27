@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#121417</color>
+    <color name="tile">#1A1D22</color>
+    <color name="tile_focus">#1F232A</color>
+    <color name="icon">#262A31</color>
+    <color name="accent">#F2A541</color>
+    <color name="text">#EDEFF2</color>
+    <color name="sub">#A9B0BA</color>
+    <color name="hint">#8B939E</color>
+</resources>

@@ -1,0 +1,181 @@
+package com.bestdelight.h20home;
+
+import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.MediaPlayer;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.TextView;
+import android.widget.VideoView;
+
+import java.io.File;
+import java.util.List;
+
+/** USBの動画を全画面でリピート再生する */
+public class PlayerActivity extends Activity {
+    static final String EXTRA_FROM_MOUNT = "from_mount";
+    private static final int RETRY_MAX = 6;      // 挿した直後は読めないことがあるので再試行
+    private static final long RETRY_MS = 1500;
+
+    private VideoView video;
+    private TextView message;
+    private final Handler handler = new Handler();
+    private List<File> playlist;
+    private int index = 0;
+    private int retries = 0;
+    private int errorsInRow = 0;
+
+    private final BroadcastReceiver usbGone = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { closeToHome(false); }
+    };
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setContentView(R.layout.activity_player);
+        video = (VideoView) findViewById(R.id.video);
+        message = (TextView) findViewById(R.id.message);
+
+        video.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override public void onCompletion(MediaPlayer mp) { errorsInRow = 0; next(); }
+        });
+        video.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(MediaPlayer mp, int what, int extra) {
+                errorsInRow++;
+                if (playlist != null && errorsInRow >= playlist.size()) {
+                    showMessage("再生できる動画がありません\n（戻るボタンでホームへ）");
+                } else {
+                    handler.postDelayed(new Runnable() { @Override public void run() { next(); } }, 1000);
+                }
+                return true;
+            }
+        });
+
+        IntentFilter f = new IntentFilter(UsbReceiver.ACTION_USB_GONE);
+        registerReceiver(usbGone, f);
+        load();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        retries = 0;
+        load(); // 別のUSBに挿し替えた時など
+    }
+
+    private void load() {
+        playlist = UsbVideos.find();
+        if (playlist.isEmpty()) {
+            if (retries++ < RETRY_MAX) {
+                showMessage("USBメモリを読み込み中…");
+                handler.postDelayed(new Runnable() { @Override public void run() { load(); } }, RETRY_MS);
+            } else {
+                closeToHome(false); // 動画が無いUSB
+            }
+            return;
+        }
+        index = 0;
+        errorsInRow = 0;
+        play();
+    }
+
+    private void play() {
+        message.setVisibility(View.GONE);
+        File f = playlist.get(index);
+        video.setVideoURI(Uri.fromFile(f));
+        video.start();
+    }
+
+    private void next() {
+        if (playlist == null || playlist.isEmpty()) return;
+        index = (index + 1) % playlist.size(); // 最後まで行ったら最初へ（リピート）
+        if (!playlist.get(index).exists()) { load(); return; }
+        play();
+    }
+
+    private void showMessage(String s) {
+        message.setText(s);
+        message.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideSystemUi();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemUi();
+    }
+
+    private void hideSystemUi() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+                errorsInRow = 0; next(); return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                if (playlist != null && !playlist.isEmpty()) {
+                    index = (index - 2 + playlist.size() * 2) % playlist.size();
+                    errorsInRow = 0; next();
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                if (video.isPlaying()) video.pause(); else video.start();
+                return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public void onBackPressed() {
+        closeToHome(true); // 戻る → ホームへ。USBを挿し直すまで自動再生しない
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        // ホームボタンで抜けた時も同じ扱い
+        if (!isFinishing()) UsbVideos.setSuppressed(this, true);
+    }
+
+    private void closeToHome(boolean suppress) {
+        // 次にUSBが挿されるまで自動再生しない（抜去・動画なし・戻る 共通）
+        UsbVideos.setSuppressed(this, true);
+        handler.removeCallbacksAndMessages(null);
+        video.stopPlayback();
+        if (!isFinishing()) {
+            Intent home = new Intent(this, HomeActivity.class);
+            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            startActivity(home);
+            finish();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        try { unregisterReceiver(usbGone); } catch (IllegalArgumentException ignored) {}
+        super.onDestroy();
+    }
+}

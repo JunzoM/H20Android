@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bestdelight.h20home'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.bestdelight.h20home'
+        minSdk 21
+        // 22 = 権限がインストール時に自動付与される（USBの読み取りに必要）
+        //noinspection ExpiredTargetSdkVersion
+        targetSdk 22
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
