@@ -59,6 +59,10 @@
 - 再生中のリモコン: ◀▶ 前/次の動画、決定 一時停止、戻る ホームへ（挿し直すまで自動再生しない）
 - ホーム: ブラウザ / 動画・写真 / ファイル / 設定。USBに動画があれば「USBの動画を再生」ボタンが出る
 - 対応形式: mp4 m4v mkv mov avi ts m2ts mpg wmv flv webm 3gp（USB直下〜3階層まで）
+- **24時間運用向け**: 毎日4:00に自動再起動（root）／再生が10秒止まったら自動で開き直し／動画1本ならそのままループ（最も安定）
+- 再起動テスト: `./scripts/install_launcher.sh --test-reboot`（初回は SuperSU の許可が必要）
+- メモリ記録: `./scripts/memlog.sh`（10分ごとにCSV。1〜2日回して増え続けないか確認）
+- 動画のおすすめ形式: H.264 / 1080p / 30fps / 8Mbps以下。複数本は1本につなげるとより安定
 - ビルド: `launcher/` を push すると GitHub Actions が APK を作り、Releases の `launcher-latest` に置く
 - 入れる: `./scripts/install_launcher.sh`
 - 元のホームに戻す: `adb shell cmd package set-home-activity com.hx.mboxlauncher/.Launcher`

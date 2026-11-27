@@ -32,6 +32,28 @@ public class PlayerActivity extends Activity {
     private int retries = 0;
     private int errorsInRow = 0;
 
+    // ---- 見張り: 再生位置が進まなくなったら復帰させる ----
+    private static final long WATCH_MS = 5000;
+    private boolean userPaused = false;
+    private int lastPos = -1;
+    private int stallTicks = 0;   // 位置が進まなかった回数（5秒ごと）
+    private int recoveries = 0;   // 連続で開き直した回数
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            if (playlist != null && !playlist.isEmpty() && !userPaused && message.getVisibility() != View.VISIBLE) {
+                int pos = video.getCurrentPosition();
+                if (pos == lastPos) stallTicks++; else { stallTicks = 0; recoveries = 0; }
+                lastPos = pos;
+                if (stallTicks >= 2) {          // 10秒止まっている
+                    stallTicks = 0;
+                    if (++recoveries >= 3) { recoveries = 0; load(); }  // 3回だめならUSBを読み直す
+                    else play();                                          // 同じ動画を開き直す
+                }
+            }
+            handler.postDelayed(this, WATCH_MS);
+        }
+    };
+
     private final BroadcastReceiver usbGone = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { closeToHome(false); }
     };
@@ -59,9 +81,17 @@ public class PlayerActivity extends Activity {
             }
         });
 
+        video.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override public void onPrepared(MediaPlayer mp) {
+                // 動画が1本だけなら、開き直さずにそのまま繰り返す（最も安定・継ぎ目なし）
+                mp.setLooping(playlist != null && playlist.size() == 1);
+            }
+        });
+
         IntentFilter f = new IntentFilter(UsbReceiver.ACTION_USB_GONE);
         registerReceiver(usbGone, f);
         load();
+        handler.postDelayed(watchdog, WATCH_MS);
     }
 
     @Override
@@ -89,6 +119,9 @@ public class PlayerActivity extends Activity {
 
     private void play() {
         message.setVisibility(View.GONE);
+        userPaused = false;
+        lastPos = -1;
+        stallTicks = 0;
         File f = playlist.get(index);
         video.setVideoURI(Uri.fromFile(f));
         video.start();
@@ -141,7 +174,8 @@ public class PlayerActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                if (video.isPlaying()) video.pause(); else video.start();
+                if (video.isPlaying()) { video.pause(); userPaused = true; }
+                else { video.start(); userPaused = false; }
                 return true;
         }
         return super.onKeyDown(keyCode, event);

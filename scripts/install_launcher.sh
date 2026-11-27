@@ -7,6 +7,11 @@ require_device
 
 PKG=com.bestdelight.h20home
 HOME_ACT="$PKG/.HomeActivity"
+if [ "${1:-}" = "--test-reboot" ]; then
+  echo "今すぐ再起動テストをします。H20 に SuperSU の許可画面が出たら「許可（常に）」を選んでください。"
+  sh_ am broadcast -a com.bestdelight.h20home.TEST_REBOOT -n "$PKG/.DailyReboot"
+  exit 0
+fi
 apk="${1:-}"
 if [ -z "$apk" ]; then
   apk="$LOG_DIR/H20Home.apk"
@@ -24,4 +29,6 @@ if ! sh_ cmd package set-home-activity "$HOME_ACT" | grep -qi success; then
 fi
 sh_ input keyevent KEYCODE_HOME
 echo "完了。H20 の画面が新しいホームになっていればOK。"
+echo
+echo "毎日4時の自動再起動を確認するには: ./scripts/install_launcher.sh --test-reboot"
 echo "元のホームに戻す: adb shell cmd package set-home-activity com.hx.mboxlauncher/.Launcher"

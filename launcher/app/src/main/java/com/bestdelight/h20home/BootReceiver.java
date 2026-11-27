@@ -1,0 +1,13 @@
+package com.bestdelight.h20home;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+/** 起動時・時刻変更時に毎日の再起動を予約し直す */
+public class BootReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context c, Intent intent) {
+        DailyReboot.schedule(c);
+    }
+}

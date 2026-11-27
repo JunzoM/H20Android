@@ -60,6 +60,7 @@ public class HomeActivity extends Activity {
             }
         });
         findViewById(R.id.tile_browser).requestFocus();
+        DailyReboot.schedule(this);
     }
 
     @Override
