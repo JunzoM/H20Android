@@ -38,7 +38,7 @@ fi
 
 for f in "${files[@]}"; do
   name="$(basename "$f")"
-  echo "送信中: $name（$(du -h "$f" | cut -f1)）"
+  echo "送信中: ${name}（$(du -h "$f" | cut -f1)）"
   if [ $USE_ROOT -eq 0 ]; then
     "${ADB[@]}" push "$f" "$dst/$name" || exit 1
   else
