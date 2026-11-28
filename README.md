@@ -70,3 +70,15 @@
 - ビルド: `launcher/` を push すると GitHub Actions が APK を作り、Releases の `launcher-latest` に置く
 - 入れる: `./scripts/install_launcher.sh`
 - 元のホームに戻す: `adb shell cmd package set-home-activity com.hx.mboxlauncher/.Launcher`
+
+## ネット経由で動画を入れる（Googleドライブ）
+- Googleドライブの共有フォルダに動画を入れる → H20 が30分ごと（＋起動時）に確認して本体（/sdcard/H20Videos/cloud）へダウンロード
+- フォルダから消した動画は本体からも消える（フォルダと同じ中身にそろう）。ダウンロード中のファイルは再生されない
+- 再生中なら、今の動画が終わったところで新しい一覧に切り替わる（USB再生中はUSB優先のまま）
+- 本体の空きは最低300MB残す。足りない動画はスキップ
+- 準備（1回だけ）:
+  1. ドライブにフォルダを作る → 共有 → 「リンクを知っている全員（閲覧者）」
+  2. Google Cloud Console でプロジェクト作成 → 「Google Drive API」を有効化 → 認証情報 → APIキー作成（APIの制限: Google Drive API）
+  3. `./scripts/cloud_setup.sh "<フォルダのURL>" "<APIキー>"`
+- 今すぐ確認: `./scripts/cloud_setup.sh --sync` ／ 状況: `./scripts/cloud_setup.sh --status`
+- ホーム右上に「クラウド 12:30 ✓ 3本」のように最終確認が出る

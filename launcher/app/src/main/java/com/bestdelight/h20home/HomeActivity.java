@@ -27,7 +27,8 @@ public class HomeActivity extends Activity {
     private final BroadcastReceiver refresh = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             // USBの状態が落ち着くまで少し待ってから表示更新
-            handler.postDelayed(new Runnable() { @Override public void run() { updateStatus(false); } }, 1500);
+            final boolean cloudChanged = CloudSync.ACTION_UPDATED.equals(i.getAction()) && i.getBooleanExtra("changed", false);
+            handler.postDelayed(new Runnable() { @Override public void run() { updateStatus(cloudChanged); } }, 1500);
         }
     };
 
@@ -64,6 +65,7 @@ public class HomeActivity extends Activity {
         });
         findViewById(R.id.tile_browser).requestFocus();
         DailyReboot.schedule(this);
+        CloudSync.schedule(this);
     }
 
     @Override
@@ -72,6 +74,7 @@ public class HomeActivity extends Activity {
         IntentFilter f = new IntentFilter();
         f.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         f.addAction(UsbReceiver.ACTION_USB_GONE);
+        f.addAction(CloudSync.ACTION_UPDATED);
         registerReceiver(refresh, f);
         resumed = true;
         updateStatus(true);
@@ -98,6 +101,8 @@ public class HomeActivity extends Activity {
         } else {
             wifi.setText("ネット未接続");
         }
+        String cloud = CloudSync.statusText(this);
+        if (cloud.length() > 0) wifi.append("　・　" + cloud);
 
         UsbVideos.findAsync(UsbVideos.MODE_PLAYLIST, new UsbVideos.Callback() {
             @Override public void done(List<File> v) {

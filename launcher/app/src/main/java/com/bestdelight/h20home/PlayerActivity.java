@@ -67,6 +67,18 @@ public class PlayerActivity extends Activity {
         }
     };
 
+    private boolean pendingReload = false;
+    private final BroadcastReceiver cloudUpdated = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (!i.getBooleanExtra("changed", false)) return;
+            boolean playingInternal = playlist == null || playlist.isEmpty()
+                    || UsbVideos.isInternal(playlist.get(0).getAbsolutePath());
+            if (!playingInternal) return;                 // USB再生中は関係なし
+            if (playlist == null || playlist.size() <= 1) { retries = 0; load(); } // 1本ループ中はすぐ切替
+            else pendingReload = true;                    // 今の動画が終わったら新しい一覧へ
+        }
+    };
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -99,6 +111,7 @@ public class PlayerActivity extends Activity {
 
         IntentFilter f = new IntentFilter(UsbReceiver.ACTION_USB_GONE);
         registerReceiver(usbGone, f);
+        registerReceiver(cloudUpdated, new IntentFilter(CloudSync.ACTION_UPDATED));
         readExtras(getIntent());
         load();
         handler.postDelayed(watchdog, WATCH_MS);
@@ -164,6 +177,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void next() {
+        if (pendingReload) { pendingReload = false; retries = 0; load(); return; }
         if (playlist == null || playlist.isEmpty()) return;
         index = (index + 1) % playlist.size(); // 最後まで行ったら最初へ（リピート）
         if (!playlist.get(index).exists()) { load(); return; }
@@ -254,6 +268,7 @@ public class PlayerActivity extends Activity {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         try { unregisterReceiver(usbGone); } catch (IllegalArgumentException ignored) {}
+        try { unregisterReceiver(cloudUpdated); } catch (IllegalArgumentException ignored) {}
         super.onDestroy();
     }
 }
