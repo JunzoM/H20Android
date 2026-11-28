@@ -3,6 +3,5 @@ com.hx.mboxlauncher
 com.android.chrome
 com.bestdelight.h20home
 com.android.gallery
-org.videolan.vlc
 com.android.rockchip
 com.android.tv.settings

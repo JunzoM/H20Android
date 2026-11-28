@@ -32,6 +32,7 @@ com.svox.pico                       # 読み上げ
 
 # --- 自作ホームの一覧画面に置き換え（一覧画面が壊れていたため） ---
 com.rockchips.mediacenter           # MediaCenter（常駐で約40MB）
+org.videolan.vlc                    # VLC（再生は自作画面で行うため不要。戻す: pm enable）
 
 # --- 判断保留（不明な点があるので今回は触らない） ---
 # com.hx.pluginmanager              # ランチャーの部品の可能性

@@ -19,7 +19,6 @@ com.google.android.webview
 com.android.chrome
 # --- 残す: 動画・写真再生 ---
 com.android.gallery
-org.videolan.vlc
 # --- 残す: ファイル管理 ---
 com.android.rockchip                # RkExplorer
 com.android.documentsui
