@@ -39,7 +39,10 @@ public class HomeActivity extends Activity {
         usbChip = (TextView) findViewById(R.id.usb_chip);
 
         bind(R.id.tile_browser, new String[] { "com.android.chrome", "com.android.browser" }, null);
-        bind(R.id.tile_media, new String[] { "org.videolan.vlc", "com.rockchips.mediacenter", "com.android.gallery" }, null);
+        // 動画・写真 → 自作のUSB一覧（MediaCenterは一覧画面が壊れているため使わない）
+        findViewById(R.id.tile_media).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(HomeActivity.this, BrowserActivity.class)); }
+        });
         bind(R.id.tile_files, new String[] { "com.android.rockchip", "com.android.documentsui" }, null);
         bind(R.id.btn_settings, new String[] { "com.android.tv.settings" }, Settings.ACTION_SETTINGS);
 

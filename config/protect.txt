@@ -18,7 +18,6 @@ com.google.android.webview
 # --- 残す: ブラウザ ---
 com.android.chrome
 # --- 残す: 動画・写真再生 ---
-com.rockchips.mediacenter           # MediaCenter
 com.android.gallery
 org.videolan.vlc
 # --- 残す: ファイル管理 ---

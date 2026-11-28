@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:paddingLeft="96dp" android:paddingRight="96dp"
+    android:paddingTop="48dp" android:paddingBottom="32dp">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="36sp" android:textStyle="bold" android:textColor="@color/text" />
+
+    <TextView
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:layout_marginBottom="20dp"
+        android:text="▲ ▼ で選ぶ　・　決定で開く　・　戻るでホーム"
+        android:textSize="18sp" android:textColor="@color/hint" />
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@android:color/transparent" android:dividerHeight="10dp"
+        android:listSelector="@android:color/transparent"
+        android:drawSelectorOnTop="false"
+        android:clipToPadding="false"
+        android:paddingTop="6dp" android:paddingBottom="6dp" />
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="USBメモリを挿してください\n（動画・写真が入っていない場合も表示されません）"
+        android:textSize="26sp" android:textColor="@color/sub"
+        android:visibility="gone" />
+</LinearLayout>

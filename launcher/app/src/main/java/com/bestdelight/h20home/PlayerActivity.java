@@ -21,6 +21,10 @@ import java.util.List;
 /** USBの動画を全画面でリピート再生する */
 public class PlayerActivity extends Activity {
     static final String EXTRA_FROM_MOUNT = "from_mount";
+    static final String EXTRA_MANUAL = "manual";          // 一覧から開いた（戻る → 一覧へ）
+    static final String EXTRA_START_PATH = "start_path";  // この動画から再生
+    private boolean manual = false;
+    private String startPath = null;
     private static final int RETRY_MAX = 6;      // 挿した直後は読めないことがあるので再試行
     private static final long RETRY_MS = 1500;
 
@@ -90,6 +94,7 @@ public class PlayerActivity extends Activity {
 
         IntentFilter f = new IntentFilter(UsbReceiver.ACTION_USB_GONE);
         registerReceiver(usbGone, f);
+        readExtras(getIntent());
         load();
         handler.postDelayed(watchdog, WATCH_MS);
     }
@@ -97,8 +102,15 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        readExtras(intent);
         retries = 0;
         load(); // 別のUSBに挿し替えた時など
+    }
+
+    private void readExtras(Intent i) {
+        manual = i.getBooleanExtra(EXTRA_MANUAL, false);
+        startPath = i.getStringExtra(EXTRA_START_PATH);
     }
 
     private void load() {
@@ -113,6 +125,12 @@ public class PlayerActivity extends Activity {
             return;
         }
         index = 0;
+        if (startPath != null) {
+            for (int k = 0; k < playlist.size(); k++) {
+                if (playlist.get(k).getAbsolutePath().equals(startPath)) { index = k; break; }
+            }
+            startPath = null; // 次に読み直す時は先頭から
+        }
         errorsInRow = 0;
         play();
     }
@@ -183,6 +201,14 @@ public class PlayerActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (manual) {
+            // 一覧から開いた時は一覧に戻る（自動再生は止めておく）
+            UsbVideos.setSuppressed(this, true);
+            handler.removeCallbacksAndMessages(null);
+            video.stopPlayback();
+            finish();
+            return;
+        }
         closeToHome(true); // 戻る → ホームへ。USBを挿し直すまで自動再生しない
     }
 

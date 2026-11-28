@@ -47,7 +47,7 @@
             android:nextFocusDown="@+id/usb_chip">
             <ImageView style="@style/TileIcon" android:src="@drawable/ic_media" />
             <TextView style="@style/TileLabel" android:text="動画・写真" />
-            <TextView style="@style/TileSub" android:text="USB・本体の再生" />
+            <TextView style="@style/TileSub" android:text="USBの中を見る" />
         </LinearLayout>
 
         <LinearLayout android:id="@+id/tile_files" style="@style/Tile"

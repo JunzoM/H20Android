@@ -1,7 +1,7 @@
 # 事前コンパイルして起動を速くする「残すアプリ」
 com.hx.mboxlauncher
 com.android.chrome
-com.rockchips.mediacenter
+com.bestdelight.h20home
 com.android.gallery
 org.videolan.vlc
 com.android.rockchip

@@ -16,6 +16,7 @@ final class UsbVideos {
     private static final String[] EXT = {
             ".mp4", ".m4v", ".mkv", ".mov", ".avi", ".ts", ".m2ts", ".mpg", ".mpeg", ".wmv", ".flv", ".webm", ".3gp"
     };
+    private static final String[] IMG_EXT = { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp" };
     // USBメモリが現れる場所（Android 7 / Rockchip）
     private static final String[] ROOTS = { "/storage", "/mnt/usb_storage", "/mnt/media_rw" };
     private static final int MAX_DEPTH = 3;
@@ -23,12 +24,15 @@ final class UsbVideos {
     private UsbVideos() {}
 
     /** 挿さっている全USBの動画をファイル名順で返す（無ければ空） */
-    static List<File> find() {
+    static List<File> find() { return find(false); }
+
+    /** 動画のみ、または動画＋写真 */
+    static List<File> find(boolean withImages) {
         List<File> out = new ArrayList<>();
         String internal = Environment.getExternalStorageDirectory().getAbsolutePath();
         for (File vol : volumes()) {
             if (vol.getAbsolutePath().equals(internal)) continue;
-            scan(vol, 0, out);
+            scan(vol, 0, out, withImages);
             if (!out.isEmpty()) break; // 最初に見つかったUSBだけ使う
         }
         Collections.sort(out, new Comparator<File>() {
@@ -54,21 +58,27 @@ final class UsbVideos {
         return vols;
     }
 
-    private static void scan(File dir, int depth, List<File> out) {
+    private static void scan(File dir, int depth, List<File> out, boolean withImages) {
         File[] files = dir.listFiles();
         if (files == null) return;
         for (File f : files) {
             String name = f.getName();
             if (name.startsWith(".") || name.equals("LOST.DIR") || name.equals("System Volume Information")) continue;
             if (f.isDirectory()) {
-                if (depth < MAX_DEPTH) scan(f, depth + 1, out);
-            } else if (isVideo(name) && f.length() > 0) {
+                if (depth < MAX_DEPTH) scan(f, depth + 1, out, withImages);
+            } else if ((isVideo(name) || (withImages && isImage(name))) && f.length() > 0) {
                 out.add(f);
             }
         }
     }
 
-    private static boolean isVideo(String name) {
+    static boolean isImage(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (String e : IMG_EXT) if (n.endsWith(e)) return true;
+        return false;
+    }
+
+    static boolean isVideo(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         for (String e : EXT) if (n.endsWith(e)) return true;
         return false;

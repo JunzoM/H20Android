@@ -30,6 +30,9 @@ com.rockchip.wfd                    # Miracast（画面ミラーリング）
 com.android.inputmethod.pinyin      # 中国語入力
 com.svox.pico                       # 読み上げ
 
+# --- 自作ホームの一覧画面に置き換え（一覧画面が壊れていたため） ---
+com.rockchips.mediacenter           # MediaCenter（常駐で約40MB）
+
 # --- 判断保留（不明な点があるので今回は触らない） ---
 # com.hx.pluginmanager              # ランチャーの部品の可能性
 # com.hx.rcs                        # スマホのリモコンアプリ用の可能性
