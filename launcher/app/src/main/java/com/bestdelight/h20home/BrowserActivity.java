@@ -74,8 +74,8 @@ public class BrowserActivity extends Activity {
 
     private void reload() {
         final int gen = ++generation;
-        title.setText("USBメモリを読み込み中…");
-        UsbVideos.findAsync(true, new UsbVideos.Callback() {
+        title.setText("読み込み中…");
+        UsbVideos.findAsync(UsbVideos.MODE_BROWSE, new UsbVideos.Callback() {
             @Override public void done(List<File> files) {
                 if (gen != generation || isFinishing()) return; // 古い結果は捨てる
                 showFiles(files);
@@ -90,21 +90,22 @@ public class BrowserActivity extends Activity {
         for (File f : files) if (UsbVideos.isVideo(f.getName())) videos++;
         int images = files.size() - videos;
 
-        if (videos > 1) items.add(new Item(null, true, "▶ すべての動画をリピート再生", videos + "本を順番に"));
+        if (videos > 1) items.add(new Item(null, true, "▶ すべての動画をリピート再生", "USBがあればUSB、無ければ本体の動画を順番に"));
         for (File f : files) {
             boolean v = UsbVideos.isVideo(f.getName());
-            String folder = f.getParentFile() == null ? "" : f.getParentFile().getName();
+            String folder = UsbVideos.isInternal(f.getAbsolutePath()) ? "本体に保存"
+                    : "USB" + (f.getParentFile() == null ? "" : " / " + f.getParentFile().getName());
             items.add(new Item(f, v, f.getName(), folder));
             if (!v) imagePaths.add(f.getAbsolutePath());
         }
         adapter.notifyDataSetChanged();
 
         if (files.isEmpty()) {
-            title.setText("USBメモリ");
+            title.setText("動画・写真");
             empty.setVisibility(View.VISIBLE);
             list.setVisibility(View.GONE);
         } else {
-            title.setText("USBメモリ（動画 " + videos + " ・ 写真 " + images + "）");
+            title.setText("動画・写真（動画 " + videos + " ・ 写真 " + images + "）");
             empty.setVisibility(View.GONE);
             list.setVisibility(View.VISIBLE);
             list.requestFocus();

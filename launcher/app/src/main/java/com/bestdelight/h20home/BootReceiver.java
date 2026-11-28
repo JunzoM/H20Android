@@ -9,5 +9,8 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         DailyReboot.schedule(c);
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            UsbVideos.setSuppressed(c, false); // 再起動後は必ず自動再生に戻す
+        }
     }
 }

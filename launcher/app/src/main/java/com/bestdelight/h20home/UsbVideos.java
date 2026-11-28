@@ -32,11 +32,42 @@ final class UsbVideos {
     private static final ExecutorService BG = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    static void findAsync(final boolean withImages, final Callback cb) {
+    static final int MODE_PLAYLIST = 0; // 再生用: USBの動画（無ければ本体の動画）
+    static final int MODE_BROWSE = 1;   // 一覧用: USBと本体の動画・写真すべて
+    static final int MODE_INTERNAL = 2; // 本体の動画のみ
+
+    /** 本体の動画フォルダ（Macから adb push で入れる場所） */
+    static File internalDir() { return new File(Environment.getExternalStorageDirectory(), "H20Videos"); }
+
+    static boolean isInternal(String path) {
+        return path != null && path.startsWith(internalDir().getAbsolutePath() + "/");
+    }
+
+    static List<File> findInternal(boolean withImages) {
+        List<File> out = new ArrayList<>();
+        File d = internalDir();
+        if (!d.isDirectory()) d.mkdirs();
+        scan(d, 0, out, withImages);
+        sortByPath(out);
+        return out;
+    }
+
+    static List<File> findByMode(int mode) {
+        if (mode == MODE_INTERNAL) return findInternal(false);
+        if (mode == MODE_BROWSE) {
+            List<File> all = find(true);
+            all.addAll(findInternal(true));
+            return all;
+        }
+        List<File> usb = find(false);
+        return usb.isEmpty() ? findInternal(false) : usb; // USBを優先
+    }
+
+    static void findAsync(final int mode, final Callback cb) {
         BG.execute(new Runnable() {
             @Override public void run() {
                 List<File> r;
-                try { r = find(withImages); } catch (Throwable t) { r = new ArrayList<>(); }
+                try { r = findByMode(mode); } catch (Throwable t) { r = new ArrayList<>(); }
                 final List<File> result = r;
                 MAIN.post(new Runnable() { @Override public void run() { cb.done(result); } });
             }
@@ -57,12 +88,16 @@ final class UsbVideos {
             scan(vol, 0, out, withImages);
             if (!out.isEmpty()) break; // 最初に見つかったUSBだけ使う
         }
+        sortByPath(out);
+        return out;
+    }
+
+    private static void sortByPath(List<File> out) {
         Collections.sort(out, new Comparator<File>() {
             @Override public int compare(File a, File b) {
                 return a.getAbsolutePath().compareToIgnoreCase(b.getAbsolutePath());
             }
         });
-        return out;
     }
 
     /** USBのボリューム（フォルダ）一覧 */

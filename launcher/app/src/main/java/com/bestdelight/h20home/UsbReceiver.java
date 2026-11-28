@@ -20,8 +20,7 @@ public class UsbReceiver extends BroadcastReceiver {
             context.startActivity(p);
         } else {
             // 抜かれた → 再生画面を閉じる（ホームに戻る）
-            // 抜く途中でまだファイルが見えても再起動しないよう、次に挿されるまで抑止
-            UsbVideos.setSuppressed(context, true);
+            // 再生画面が受け取って、本体の動画に切り替える or ホームへ戻る
             Intent gone = new Intent(ACTION_USB_GONE);
             gone.setPackage(context.getPackageName());
             context.sendBroadcast(gone);

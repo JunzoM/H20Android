@@ -99,14 +99,14 @@ public class HomeActivity extends Activity {
             wifi.setText("ネット未接続");
         }
 
-        UsbVideos.findAsync(false, new UsbVideos.Callback() {
+        UsbVideos.findAsync(UsbVideos.MODE_PLAYLIST, new UsbVideos.Callback() {
             @Override public void done(List<File> v) {
                 if (!resumed) return;
                 if (v.isEmpty()) {
                     usbChip.setVisibility(View.GONE);
                     return;
                 }
-                usbChip.setText("▶ USBの動画を再生（" + v.size() + "本）");
+                usbChip.setText("▶ 動画を再生（" + v.size() + "本）");
                 usbChip.setVisibility(View.VISIBLE);
                 // 起動時・ホームに戻った時: 戻るで止めていなければ自動再生
                 if (mayAutoPlay && !UsbVideos.isSuppressed(HomeActivity.this)) {

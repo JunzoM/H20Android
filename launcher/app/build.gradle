@@ -9,8 +9,8 @@ android {
         // 22 = 権限がインストール時に自動付与される（USBの読み取りに必要）
         //noinspection ExpiredTargetSdkVersion
         targetSdk 22
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

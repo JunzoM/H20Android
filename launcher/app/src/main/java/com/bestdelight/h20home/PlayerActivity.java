@@ -59,7 +59,12 @@ public class PlayerActivity extends Activity {
     };
 
     private final BroadcastReceiver usbGone = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { closeToHome(false); }
+        @Override public void onReceive(Context c, Intent i) {
+            // USBが抜かれた → 少し待ってから読み直す（本体の動画があればそちらを再生、無ければホームへ）
+            video.stopPlayback();
+            showMessage("USBメモリが抜かれました");
+            handler.postDelayed(new Runnable() { @Override public void run() { retries = RETRY_MAX; load(); } }, 3000);
+        }
     };
 
     @Override
@@ -117,7 +122,8 @@ public class PlayerActivity extends Activity {
 
     private void load() {
         final int gen = ++generation;
-        UsbVideos.findAsync(false, new UsbVideos.Callback() {
+        int mode = UsbVideos.isInternal(startPath) ? UsbVideos.MODE_INTERNAL : UsbVideos.MODE_PLAYLIST;
+        UsbVideos.findAsync(mode, new UsbVideos.Callback() {
             @Override public void done(List<File> files) {
                 if (gen != generation || isFinishing()) return;
                 onLoaded(files);

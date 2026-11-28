@@ -32,7 +32,7 @@
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="USBメモリを挿してください\n（動画・写真が入っていない場合も表示されません）"
+        android:text="動画・写真がありません\n（USBメモリを挿すか、本体に動画を送ってください）"
         android:textSize="26sp" android:textColor="@color/sub"
         android:visibility="gone" />
 </LinearLayout>
