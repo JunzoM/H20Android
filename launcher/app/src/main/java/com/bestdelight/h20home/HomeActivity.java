@@ -27,7 +27,7 @@ public class HomeActivity extends Activity {
     private final BroadcastReceiver refresh = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             // USBの状態が落ち着くまで少し待ってから表示更新
-            handler.postDelayed(new Runnable() { @Override public void run() { updateStatus(); } }, 1500);
+            handler.postDelayed(new Runnable() { @Override public void run() { updateStatus(false); } }, 1500);
         }
     };
 
@@ -73,17 +73,16 @@ public class HomeActivity extends Activity {
         f.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         f.addAction(UsbReceiver.ACTION_USB_GONE);
         registerReceiver(refresh, f);
-        updateStatus();
-
-        // 起動時・ホームに戻った時: USBに動画があって、戻るで止めていなければ自動再生
-        if (!UsbVideos.isSuppressed(this) && !UsbVideos.find().isEmpty()) {
-            startActivity(new Intent(this, PlayerActivity.class));
-        }
+        resumed = true;
+        updateStatus(true);
     }
+
+    private boolean resumed = false;
 
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         handler.removeCallbacksAndMessages(null);
         try { unregisterReceiver(refresh); } catch (IllegalArgumentException ignored) {}
     }
@@ -91,7 +90,7 @@ public class HomeActivity extends Activity {
     @Override
     public void onBackPressed() { /* ホームなので何もしない */ }
 
-    private void updateStatus() {
+    private void updateStatus(final boolean mayAutoPlay) {
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
         if (ni != null && ni.isConnected()) {
@@ -100,13 +99,21 @@ public class HomeActivity extends Activity {
             wifi.setText("ネット未接続");
         }
 
-        List<File> v = UsbVideos.find();
-        if (v.isEmpty()) {
-            usbChip.setVisibility(View.GONE);
-        } else {
-            usbChip.setText("▶ USBの動画を再生（" + v.size() + "本）");
-            usbChip.setVisibility(View.VISIBLE);
-        }
+        UsbVideos.findAsync(false, new UsbVideos.Callback() {
+            @Override public void done(List<File> v) {
+                if (!resumed) return;
+                if (v.isEmpty()) {
+                    usbChip.setVisibility(View.GONE);
+                    return;
+                }
+                usbChip.setText("▶ USBの動画を再生（" + v.size() + "本）");
+                usbChip.setVisibility(View.VISIBLE);
+                // 起動時・ホームに戻った時: 戻るで止めていなければ自動再生
+                if (mayAutoPlay && !UsbVideos.isSuppressed(HomeActivity.this)) {
+                    startActivity(new Intent(HomeActivity.this, PlayerActivity.class));
+                }
+            }
+        });
     }
 
     /** タイルにアプリ起動を割り当てる（最初に見つかったアプリを開く） */

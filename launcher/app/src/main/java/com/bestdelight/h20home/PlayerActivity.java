@@ -113,8 +113,20 @@ public class PlayerActivity extends Activity {
         startPath = i.getStringExtra(EXTRA_START_PATH);
     }
 
+    private int generation = 0;
+
     private void load() {
-        playlist = UsbVideos.find();
+        final int gen = ++generation;
+        UsbVideos.findAsync(false, new UsbVideos.Callback() {
+            @Override public void done(List<File> files) {
+                if (gen != generation || isFinishing()) return;
+                onLoaded(files);
+            }
+        });
+    }
+
+    private void onLoaded(List<File> files) {
+        playlist = files;
         if (playlist.isEmpty()) {
             if (retries++ < RETRY_MAX) {
                 showMessage("USBメモリを読み込み中…");

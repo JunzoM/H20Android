@@ -70,10 +70,22 @@ public class BrowserActivity extends Activity {
         try { unregisterReceiver(usbChanged); } catch (IllegalArgumentException ignored) {}
     }
 
+    private int generation = 0;
+
     private void reload() {
+        final int gen = ++generation;
+        title.setText("USBメモリを読み込み中…");
+        UsbVideos.findAsync(true, new UsbVideos.Callback() {
+            @Override public void done(List<File> files) {
+                if (gen != generation || isFinishing()) return; // 古い結果は捨てる
+                showFiles(files);
+            }
+        });
+    }
+
+    private void showFiles(List<File> files) {
         items.clear();
         imagePaths.clear();
-        List<File> files = UsbVideos.find(true);
         int videos = 0;
         for (File f : files) if (UsbVideos.isVideo(f.getName())) videos++;
         int images = files.size() - videos;
