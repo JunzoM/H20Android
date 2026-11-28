@@ -39,7 +39,7 @@ public class HomeActivity extends Activity {
         usbChip = (TextView) findViewById(R.id.usb_chip);
 
         bind(R.id.tile_browser, new String[] { "com.android.chrome", "com.android.browser" }, null);
-        bind(R.id.tile_media, new String[] { "com.rockchips.mediacenter", "org.videolan.vlc", "com.android.gallery" }, null);
+        bind(R.id.tile_media, new String[] { "org.videolan.vlc", "com.rockchips.mediacenter", "com.android.gallery" }, null);
         bind(R.id.tile_files, new String[] { "com.android.rockchip", "com.android.documentsui" }, null);
         bind(R.id.btn_settings, new String[] { "com.android.tv.settings" }, Settings.ACTION_SETTINGS);
 
