@@ -64,6 +64,7 @@
 - 再起動テスト: `./scripts/install_launcher.sh --test-reboot`（初回は SuperSU の許可が必要）
 - メモリ記録: `./scripts/memlog.sh`（10分ごとにCSV。1〜2日回して増え続けないか確認）
 - 動画のおすすめ形式: H.264 / 1080p / 30fps / 8Mbps以下。複数本は1本につなげるとより安定
+- 動画の入れ替え（Wi-Fi）: `./scripts/push_video.sh 動画.mp4`（追加）／`--replace 動画.mp4`（USB直下の古い動画を消して入れ替え）／`--list`。送信後に自動で再生し直す
 - ビルド: `launcher/` を push すると GitHub Actions が APK を作り、Releases の `launcher-latest` に置く
 - 入れる: `./scripts/install_launcher.sh`
 - 元のホームに戻す: `adb shell cmd package set-home-activity com.hx.mboxlauncher/.Launcher`
