@@ -77,6 +77,16 @@ public class DailyReboot extends BroadcastReceiver {
 
     private static void reboot(Context c) {
         Log.i(TAG, "再起動します");
+        // 1) システムアプリとして入っていれば、Android標準の再起動（root不要）
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            record("再起動を実行（PowerManager）");
+            pm.reboot("h20home-daily");
+            return;
+        } catch (Throwable t) {
+            record("PowerManager不可: " + t.getClass().getSimpleName() + "（システムアプリ化されていない）");
+        }
+        // 2) だめなら su
         record("再起動を実行（su）");
         try {
             Process p = Runtime.getRuntime().exec(new String[] { "su", "-c", "reboot" });

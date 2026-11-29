@@ -9,8 +9,8 @@ android {
         // 22 = 権限がインストール時に自動付与される（USBの読み取りに必要）
         //noinspection ExpiredTargetSdkVersion
         targetSdk 22
-        versionCode 10
-        versionName '1.9'
+        versionCode 11
+        versionName '2.0'
     }
     // 署名鍵を固定（毎回違う鍵だと上書きインストールできないため）
     // 鍵は GitHub Secrets（H20_KEYSTORE_BASE64 / H20_KEYSTORE_PASSWORD）からCIで復元される
