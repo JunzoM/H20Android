@@ -21,7 +21,16 @@ if [ -z "$apk" ]; then
 fi
 
 echo "インストール中…"
-"${ADB[@]}" install -r "$apk" || exit 1
+out="$("${ADB[@]}" install -r "$apk" 2>&1)"; echo "$out"
+if echo "$out" | grep -qE "UPDATE_INCOMPATIBLE|signatures do not match|INCONSISTENT_CERTIFICATES"; then
+  echo "署名が違うため、古いアプリを削除して入れ直します（クラウド設定は再登録が必要）…"
+  "${ADB[@]}" uninstall "$PKG"
+  out="$("${ADB[@]}" install "$apk" 2>&1)"; echo "$out"
+fi
+if ! echo "$out" | grep -q "Success"; then
+  echo "インストールに失敗しました。上のメッセージを確認してください。" >&2; exit 1
+fi
+echo "入ったバージョン: $(sh_ dumpsys package $PKG | grep -m1 versionName | tr -d ' ')"
 
 echo "標準のホームに設定…"
 if ! sh_ cmd package set-home-activity "$HOME_ACT" | grep -qi success; then
