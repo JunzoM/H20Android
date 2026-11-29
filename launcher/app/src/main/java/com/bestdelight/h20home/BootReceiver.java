@@ -8,6 +8,7 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) DailyReboot.record("起動完了");
         DailyReboot.schedule(c);
         CloudSync.schedule(c);
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {

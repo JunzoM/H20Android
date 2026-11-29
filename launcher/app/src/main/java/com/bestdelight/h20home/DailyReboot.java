@@ -9,7 +9,12 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.util.Log;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * 毎日決まった時刻に端末を再起動する（長時間運用でのメモリ漏れ・熱による不調をリセット）。
@@ -41,14 +46,29 @@ public class DailyReboot extends BroadcastReceiver {
             am.setExact(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
         }
         Log.i(TAG, "次の再起動: " + next.getTime());
+        record("予約: " + new SimpleDateFormat("MM/dd HH:mm", Locale.JAPAN).format(next.getTime()));
+    }
+
+    /** 再起動まわりの記録を本体のファイルに残す（再起動してもログが消えないように） */
+    static void record(String msg) {
+        try {
+            File f = new File(UsbVideos.internalDir(), "h20home-log.txt");
+            f.getParentFile().mkdirs();
+            if (f.length() > 200 * 1024) f.delete(); // 大きくなりすぎたら作り直し
+            FileWriter w = new FileWriter(f, true);
+            w.write(new SimpleDateFormat("MM/dd HH:mm:ss", Locale.JAPAN).format(new Date())
+                    + " up=" + (SystemClock.elapsedRealtime() / 60000) + "分 " + msg + "\n");
+            w.close();
+        } catch (Exception ignored) {}
     }
 
     @Override
     public void onReceive(Context c, Intent intent) {
         String a = intent.getAction();
         if (ACTION_REBOOT.equals(a)) {
+            record("アラーム受信");
             // 時刻合わせ前などで起動直後に鳴った場合は再起動しない（再起動ループ防止）
-            if (SystemClock.elapsedRealtime() < 60L * 60 * 1000) { schedule(c); return; }
+            if (SystemClock.elapsedRealtime() < 60L * 60 * 1000) { record("起動から1時間以内のためスキップ"); schedule(c); return; }
             reboot(c);
         } else if (ACTION_TEST.equals(a)) {
             reboot(c);
@@ -57,11 +77,14 @@ public class DailyReboot extends BroadcastReceiver {
 
     private static void reboot(Context c) {
         Log.i(TAG, "再起動します");
+        record("再起動を実行（su）");
         try {
             Process p = Runtime.getRuntime().exec(new String[] { "su", "-c", "reboot" });
-            p.waitFor();
+            int code = p.waitFor();
+            record("su 終了コード=" + code + (code != 0 ? "（SuperSUで許可されていない可能性）" : ""));
         } catch (Exception e) {
             Log.e(TAG, "再起動に失敗（root権限がない？）", e);
+            record("失敗: " + e);
         }
         schedule(c); // 失敗した時のために翌日分を予約
     }
