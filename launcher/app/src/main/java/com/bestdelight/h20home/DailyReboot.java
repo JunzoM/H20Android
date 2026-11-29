@@ -31,6 +31,13 @@ public class DailyReboot extends BroadcastReceiver {
     static void schedule(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+        Intent i0 = new Intent(c, DailyReboot.class).setAction(ACTION_REBOOT);
+        if (Calendar.getInstance().get(Calendar.YEAR) < 2024) {
+            // 起動直後で時計が合っていない（01/01 等）→ 予約しない。時刻が合ったら TIME_SET で予約し直す
+            am.cancel(PendingIntent.getBroadcast(c, 0, i0, PendingIntent.FLAG_UPDATE_CURRENT));
+            record("時計が未設定のため予約を保留");
+            return;
+        }
         Calendar next = Calendar.getInstance();
         next.set(Calendar.HOUR_OF_DAY, HOUR);
         next.set(Calendar.MINUTE, MINUTE);
@@ -69,6 +76,10 @@ public class DailyReboot extends BroadcastReceiver {
             record("アラーム受信");
             // 時刻合わせ前などで起動直後に鳴った場合は再起動しない（再起動ループ防止）
             if (SystemClock.elapsedRealtime() < 60L * 60 * 1000) { record("起動から1時間以内のためスキップ"); schedule(c); return; }
+            Calendar now = Calendar.getInstance();
+            if (now.get(Calendar.HOUR_OF_DAY) != HOUR || now.get(Calendar.MINUTE) >= 30) {
+                record("予定時刻（" + HOUR + "時台）ではないためスキップ"); schedule(c); return;
+            }
             reboot(c);
         } else if (ACTION_TEST.equals(a)) {
             reboot(c);

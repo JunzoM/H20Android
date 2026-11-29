@@ -3,5 +3,5 @@
 source "$(dirname "$0")/common.sh"
 require_device
 echo "起動からの時間: $(sh_ uptime)"
-echo "--- 記録（新しい順に20件） ---"
+echo "--- 記録（最新20件・下が新しい） ---"
 sh_ cat /sdcard/H20Videos/h20home-log.txt 2>/dev/null | tail -20
